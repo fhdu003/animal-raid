@@ -385,8 +385,8 @@ const LETTRE = [
   "… et même une galaxie entière&nbsp;✨",
   "Il n'existe nulle part ailleurs.",
   "Tu es le seul au monde à pouvoir y jouer.",
-  "Les animaux t'attendent. Ils comptent sur toi pour battre tous les records&nbsp;!",
-  "Joyeux Noël, Maxime&nbsp;🎄<span class=\"sign\">Ton tonton</span>"
+  "J'espère que tu vas t'amuser autant que je me suis amusé à le fabriquer.",
+  "Joyeux Noël, Maxime&nbsp;🎄<span class=\"sign\">Tonton Doudou</span>"
 ];
 function lettre(then) {
   show('<div class="lettre" id="lettre"><div class="phrase" id="phrase"></div><div class="points">' + LETTRE.map(() => "<i></i>").join("") + '</div><div class="touche" id="touche">Touche l\'écran ✨</div></div>', false);
@@ -425,22 +425,14 @@ function lettre(then) {
 
 // ───── La présentation du jeu, carte par carte ─────
 const TOUR = [
-  { big: "📱", h: "Comment jouer",
-    t: "<p>Penche l'iPad à gauche ou à droite pour diriger ton animal. Dans les mondes où l'on vole, penche-le aussi vers toi pour monter, vers l'avant pour descendre.</p><p>Évite les obstacles et va le plus loin possible&nbsp;!</p>" },
-  { big: "🗺️", h: "Cinq mondes",
-    t: "<div class=\"mondes\"><div>🏔️ Mont Flocon <small>en luge</small></div><div>🛶 Rivière Sauvage <small>en canoë</small></div><div>🪂 Vallée des Vents <small>en deltaplane</small></div><div>🐠 Récif Secret <small>en sous-marin</small></div><div>🚀 Galaxie Perdue <small>en fusée</small></div></div>" +
-       "<p class=\"small\">Tu commences au Mont Flocon. Fais 1&nbsp;500&nbsp;m dans un monde pour ouvrir le suivant.</p>" },
-  { big: "🐶", h: "Quinze animaux",
-    t: "<p>Tu commences avec le labrador. Les autres se débloquent quand tu bats des records&nbsp;:</p><div class=\"chips\">" +
-       ["🦭 Bébé phoque", "🐯 Tigre", "🦦 Loutre", "🦨 Mouffette", "🐻 Ours", "🦉 Chouette", "🦊 Renard", "🐉 Dragon rouge", "🐒 Singe", "🦎 Axolotl", "🦒 Girafe", "🐊 Croco", "🐱 Chat", "✨ Kitsune"].map(a => "<span>" + a + "</span>").join("") + "</div>" },
-  { big: "🎩", h: "Quarante tenues",
-    t: "<p>Ramasse les 🎁&nbsp;cadeaux, les 🪙&nbsp;pièces, les anneaux, les 🐚&nbsp;coquillages et les ⭐&nbsp;étoiles. Avec, tu achètes des tenues et des véhicules dans chaque monde&nbsp;:</p><div class=\"chips\">" +
-       ["Petit renne", "Pilote de bobsleigh", "Capitaine pirate", "Petit sorcier", "Tapis volant", "Bathyscaphe", "Requin-baleine", "Soucoupe volante", "Moto des étoiles"].map(a => "<span>" + a + "</span>").join("") +
-       "</div><p class=\"small\">Et dans chaque monde, la plus chère&nbsp;: une couronne de roi&nbsp;👑</p>" },
-  { big: "⚡", h: "Des bonus",
-    t: "<p>Attrape-les en route&nbsp;:</p><div class=\"mondes\"><div>🛡️ Bouclier <small>tu ne crains plus rien</small></div><div>⚡ Turbo <small>tu fonces</small></div><div>🧲 Aimant <small>les objets viennent à toi</small></div></div><p>Et passe dans les grands anneauxEt passe dans les grands anneaux pour gagner des points en plus&nbsp;!nbsp;: ils rapportent 5 objets d'un coup&nbsp;!</p>" },
-  { big: "😈", h: "Un secret…",
-    t: "<p>Si tu arrives à 2&nbsp;000&nbsp;m dans la Galaxie Perdue, un mode caché s'ouvrira&nbsp;: le mode diabolique.</p><p>Mais attention, il est très, très dur&nbsp;!</p>" },
+  { big: "🏆", h: "Le défi",
+    t: "<p>Un seul but&nbsp;: aller le plus loin possible.</p><p>Penche l'iPad pour te faufiler entre les obstacles… et plus tu avances, plus ça va vite&nbsp;!</p><p>Montre ce que tu sais faire et bats tes propres records.</p>" },
+  { big: "🌍", h: "Des mondes à explorer",
+    t: "<p>De la neige, de l'eau, du ciel… et bien plus loin encore.</p><p>Chaque nouveau monde se mérite&nbsp;: seuls les meilleurs les découvriront tous.</p>" },
+  { big: "🐾", h: "Plein d'animaux",
+    t: "<p>Des animaux à débloquer, des tenues et des véhicules incroyables à collectionner.</p><p>Jusqu'où iras-tu pour tous les avoir&nbsp;?</p>" },
+  { big: "🤫", h: "Un secret…",
+    t: "<p>On raconte qu'un mode caché attend les joueurs les plus forts…</p><p>Sauras-tu le trouver&nbsp;?</p>" },
 ];
 function tour(k) {
   const c = TOUR[k], last = k === TOUR.length - 1;
@@ -454,13 +446,13 @@ function gift(animate) {
   const final = () => {
     show('<p class="small">Ton cadeau, c\'est…</p><h1>Animal Raid</h1>' +
       '<img class="gameicon" src="../icon-512.png" alt="">' +
-      "<p>Un jeu vidéo avec cinq mondes à explorer&nbsp;: le Mont Flocon, la Rivière Sauvage, la Vallée des Vents, le Récif Secret et la Galaxie Perdue&nbsp;!</p>" +
-      "<p>Joyeux Noël Maxime&nbsp;! 🎄</p>" +
+      "<p>Un jeu vidéo rien qu'à toi, avec des mondes à explorer et des records à battre&nbsp;!</p>" +
       (animate ? '<button class="btn" id="decouvre">Découvre ton jeu&nbsp;➜</button><br>' : '<a class="btn" href="../">Jouer&nbsp;▶</a><br>') +
       '<button class="again" id="relire">Relire le message</button><br>' +
       (animate ? "" : '<button class="again" id="revoir">Revoir la présentation du jeu</button><br>') +
       "", false);
     main.onclick = null;
+    main.style.pointerEvents = "none"; setTimeout(() => main.style.pointerEvents = "", 900);   // évite qu'un toucher en trop ne relance le message
     $("#relire").onclick = () => { sfx("tap"); lettre(final); };
     if ($("#decouvre")) $("#decouvre").onclick = () => { sfx("tap"); tour(0); };
     if ($("#revoir")) $("#revoir").onclick = () => { sfx("tap"); tour(0); };
