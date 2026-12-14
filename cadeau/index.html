@@ -229,11 +229,11 @@ let oopsN = 0;
 function oops() { sfx("bad"); return OOPS[oopsN++ % OOPS.length]; }
 
 // ───── Écrans ─────
+// Plus d'énigmes : le message s'affiche tout de suite, puis la révélation et la présentation du jeu.
+// (Les écrans du jeu de piste restent dans le code mais ne sont plus utilisés.)
 function render() {
   if (st.done) return gift(false);
-  if (!st.started) return intro();
-  if (st.step < STEPS.length) return question(st.step);
-  return chest();
+  gift(true);
 }
 
 function intro() {
@@ -459,16 +459,15 @@ function gift(animate) {
       (animate ? '<button class="btn" id="decouvre">Découvre ton jeu&nbsp;➜</button><br>' : '<a class="btn" href="../">Jouer&nbsp;▶</a><br>') +
       '<button class="again" id="relire">Relire le message</button><br>' +
       (animate ? "" : '<button class="again" id="revoir">Revoir la présentation du jeu</button><br>') +
-      '<button class="again" id="again">Refaire le jeu de piste</button>', false);
+      "", false);
     main.onclick = null;
     $("#relire").onclick = () => { sfx("tap"); lettre(final); };
     if ($("#decouvre")) $("#decouvre").onclick = () => { sfx("tap"); tour(0); };
     if ($("#revoir")) $("#revoir").onclick = () => { sfx("tap"); tour(0); };
-    $("#again").onclick = () => { st = { started: false, step: 0, done: false }; save(); render(); };
+
   };
   if (!animate) return final();
-  show('<img class="gift opening" src="icon-512.png" alt=""><h2>Le coffre s\'ouvre…</h2>', false);
-  setTimeout(() => lettre(() => { main.onclick = null; sfx("win"); confetti(); setTimeout(confetti, 500); final(); }), 1900);
+  lettre(() => { main.onclick = null; st.done = true; save(); sfx("win"); confetti(); setTimeout(confetti, 500); final(); });
 }
 
 render();
