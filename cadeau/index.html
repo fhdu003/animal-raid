@@ -179,6 +179,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (
 // ───── Sons ─────
 let ac;
 function sfx(kind) {
+  if (kind === "tap" || kind === "note") return;   // plus de bips au toucher : seule la musique accompagne
   try {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
