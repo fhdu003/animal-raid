@@ -413,6 +413,7 @@ const LETTRE = [
 ];
 function lettre(then) {
   ["luge", "canoe", "delta", "mer", "espace"].forEach(loadMus);
+  playMus("luge");   // la musique du Mont Flocon accompagne le message
   show('<div class="lettre" id="lettre"><div class="phrase" id="phrase"></div><div class="points">' + LETTRE.map(() => "<i></i>").join("") + '</div><div class="touche" id="touche">Touche l\'écran ✨</div></div>', false);
   const ph = $("#phrase"), touche = $("#touche"), pts = [...main.querySelectorAll(".points i")];
   let i = -1, busy = false, ready = 0;
@@ -482,6 +483,7 @@ function playMus(id) {
   const a = audio(); if (a.state === "suspended") a.resume();
   if (musWant === id) return;
   musWant = id;
+  son.hidden = !id;
   const t = a.currentTime;
   if (musNow) { const old = musNow; old.g.gain.cancelScheduledValues(t); old.g.gain.setValueAtTime(old.g.gain.value, t); old.g.gain.linearRampToValueAtTime(0, t + 1.2); setTimeout(() => { try { old.src.stop(); } catch (e) {} }, 1400); musNow = null; }
   if (!id) return;
@@ -519,7 +521,7 @@ function gift(animate) {
       '<button class="again" id="relire">Relire le message</button><br>' +
       (animate ? "" : '<button class="again" id="revoir">Revoir la présentation du jeu</button><br>') +
       "", false);
-    main.onclick = null; son.hidden = true; playMus(null);
+    main.onclick = null;
     main.style.pointerEvents = "none"; setTimeout(() => main.style.pointerEvents = "", 900);   // évite qu'un toucher en trop ne relance le message
     $("#relire").onclick = () => { sfx("tap"); lettre(final); };
     if ($("#decouvre")) $("#decouvre").onclick = () => { sfx("tap"); tour(0); };
@@ -527,7 +529,20 @@ function gift(animate) {
 
   };
   if (!animate) return final();
-  lettre(() => { main.onclick = null; st.done = true; save(); sfx("win"); confetti(); setTimeout(confetti, 500); final(); });
+  ouverture(() => lettre(() => { main.onclick = null; st.done = true; save(); sfx("win"); confetti(); setTimeout(confetti, 500); final(); }));
+}
+
+// Premier écran : le paquet cadeau. Le toucher lance la musique (sur iPad, le son ne peut démarrer qu'après un toucher).
+function ouverture(then) {
+  loadMus("luge");
+  show('<img class="gift" id="paquet" src="img/cadeau.jpg" alt="" style="width:min(72vw,440px)"><div class="touche on" style="margin-top:1.4em;font-size:clamp(22px,3.6vw,28px)">Touche le cadeau 🎁</div>', false);
+  let done = false;
+  main.onclick = () => {
+    if (done) return; done = true;
+    sfx("tap"); playMus("luge");
+    $("#paquet").classList.add("opening");
+    setTimeout(() => { main.onclick = null; then(); }, 1500);
+  };
 }
 
 render();
