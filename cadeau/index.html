@@ -108,6 +108,8 @@ p.small{font-size:clamp(17px,2.8vw,21px);opacity:.85}
 .agrid img{width:100%;height:100%;object-fit:cover;display:block}
 .agrid .q{border-color:rgba(255,255,255,.4)}
 .agrid .q img{filter:brightness(0) opacity(.5)}
+#son{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}
+#son[hidden]{display:none}
 @keyframes diapo{0%{opacity:0;transform:scale(1)}5%{opacity:1}33%{opacity:1}39%{opacity:0;transform:scale(1.1)}100%{opacity:0;transform:scale(1.1)}}
 @keyframes mot{to{opacity:1;transform:none;filter:none}}
 @keyframes sortie{to{opacity:0;transform:translateY(-16px)}}
@@ -127,6 +129,7 @@ p.small{font-size:clamp(17px,2.8vw,21px);opacity:.85}
 <canvas id="snow" class="fx"></canvas>
 <div id="bar" class="keybar" hidden></div>
 <main id="main"></main>
+<button id="son" hidden aria-label="Son">🔊</button>
 <canvas id="confetti" class="fx"></canvas>
 <script>
 "use strict";
@@ -409,6 +412,7 @@ const LETTRE = [
   "Joyeux Noël, Maxime&nbsp;🎄<span class=\"sign\">Tonton Doudou</span>"
 ];
 function lettre(then) {
+  ["luge", "canoe", "delta", "mer", "espace"].forEach(loadMus);
   show('<div class="lettre" id="lettre"><div class="phrase" id="phrase"></div><div class="points">' + LETTRE.map(() => "<i></i>").join("") + '</div><div class="touche" id="touche">Touche l\'écran ✨</div></div>', false);
   const ph = $("#phrase"), touche = $("#touche"), pts = [...main.querySelectorAll(".points i")];
   let i = -1, busy = false, ready = 0;
@@ -445,19 +449,55 @@ function lettre(then) {
 
 // ───── La présentation du jeu, carte par carte ─────
 const IMG = n => '<img src="img/' + n + '.jpg" alt="">';
+const MONDE = (img, h, txt, mus, cache) => ({ mus, v: '<div class="shot' + (cache ? " mystere" : "") + '">' + IMG(img) + (cache ? '<div class="over" style="font-family:\'Luckiest Guy\',sans-serif;color:#ffd23c;text-shadow:0 5px 0 rgba(0,0,0,.4)">?</div>' : "") + "</div>", h, t: txt });
 const TOUR = [
-  { v: '<div class="shot diapo">' + IMG("luge") + IMG("canoe") + IMG("delta") + "</div>", h: "Le défi",
+  { mus: "luge", v: '<div class="shot diapo">' + IMG("luge") + IMG("canoe") + IMG("delta") + "</div>", h: "Le défi",
     t: "<p>Un seul but&nbsp;: aller le plus loin possible.</p><p>Penche l'iPad pour te faufiler entre les obstacles… et plus tu avances, plus ça va vite&nbsp;!</p><p>Montre ce que tu sais faire et bats tes propres records.</p>" },
-  { v: '<div class="mgrid"><div>' + IMG("luge2") + "</div><div>" + IMG("canoe") + "</div><div>" + IMG("delta2") + '</div><div class="q">' + IMG("mer") + '</div><div class="q">' + IMG("espace") + "</div></div>",
-    h: "Des mondes à explorer",
-    t: "<p>De la neige, de l'eau, du ciel… et bien plus loin encore.</p><p>Chaque nouveau monde se mérite&nbsp;: seuls les meilleurs les découvriront tous.</p>" },
-  { v: '<div class="agrid">' + ["labrador", "phoque", "ours", "renard", "dragon", "axolotl"].map((a, k) => '<div style="animation-delay:' + k * 0.08 + 's">' + IMG("a_" + a) + "</div>").join("") +
+  MONDE("luge2", "Glisse&nbsp;!", "<p>Dévale les pentes enneigées sous les étoiles…</p>", "luge"),
+  MONDE("canoe", "Pagaie&nbsp;!", "<p>Descends une rivière pleine de surprises…</p>", "canoe"),
+  MONDE("delta2", "Envole-toi&nbsp;!", "<p>Vole au-dessus des montagnes, entre les nuages…</p>", "delta"),
+  MONDE("mer", "Plonge&nbsp;!", "<p>Plonge au fond de l'océan…</p>", "mer"),
+  MONDE("espace", "Et tout là-haut…", "<p>Un dernier monde t'attend, encore plus loin.</p><p>Mais ça, il faudra le découvrir par toi-même&nbsp;!</p>", "espace", true),
+  { mus: "espace", v: '<div class="agrid">' + ["labrador", "phoque", "ours", "renard", "dragon", "axolotl"].map((a, k) => '<div style="animation-delay:' + k * 0.08 + 's">' + IMG("a_" + a) + "</div>").join("") +
        ["croco", "kitsune"].map((a, k) => '<div class="q" style="animation-delay:' + (0.5 + k * 0.08) + 's">' + IMG("a_" + a) + "</div>").join("") + "</div>",
     h: "Plein d'animaux",
     t: "<p>Des animaux à débloquer, des tenues et des véhicules incroyables à collectionner.</p><p>Jusqu'où iras-tu pour tous les avoir&nbsp;?</p>" },
-  { v: '<div class="shot mystere">' + IMG("espace") + '<div class="over">🤫</div></div>', h: "Un secret…",
+  { mus: "espace", v: '<div class="shot mystere">' + IMG("espace") + '<div class="over">🤫</div></div>', h: "Un secret…",
     t: "<p>On raconte qu'un mode caché attend les joueurs les plus forts…</p><p>Sauras-tu le trouver&nbsp;?</p>" },
 ];
+
+// ───── Musique du jeu pendant la présentation (Web Audio : le volume marche aussi sur iPad) ─────
+const MUS = {};
+let musNow = null, musWant = null, musOn = true, musMaster = null;
+function audio() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (!musMaster) { musMaster = ac.createGain(); musMaster.connect(ac.destination); }
+  return ac;
+}
+function loadMus(id) {
+  return MUS[id] || (MUS[id] = fetch("music/" + id + ".mp3").then(r => r.arrayBuffer())
+    .then(b => new Promise((ok, ko) => audio().decodeAudioData(b, ok, ko))).catch(() => null));
+}
+function playMus(id) {
+  const a = audio(); if (a.state === "suspended") a.resume();
+  if (musWant === id) return;
+  musWant = id;
+  const t = a.currentTime;
+  if (musNow) { const old = musNow; old.g.gain.cancelScheduledValues(t); old.g.gain.setValueAtTime(old.g.gain.value, t); old.g.gain.linearRampToValueAtTime(0, t + 1.2); setTimeout(() => { try { old.src.stop(); } catch (e) {} }, 1400); musNow = null; }
+  if (!id) return;
+  loadMus(id).then(buf => {
+    if (!buf || musWant !== id) return;
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = buf; src.loop = true; src.connect(g); g.connect(musMaster);
+    const t2 = a.currentTime;
+    g.gain.setValueAtTime(0, t2); g.gain.linearRampToValueAtTime(0.55, t2 + 1.2);
+    src.start();
+    musNow = { id, src, g };
+  });
+}
+const son = document.getElementById("son");
+son.onclick = () => { musOn = !musOn; son.textContent = musOn ? "🔊" : "🔇"; audio(); musMaster.gain.setTargetAtTime(musOn ? 1 : 0, ac.currentTime, 0.1); };
+
 // on charge les images à l'avance pour qu'elles soient prêtes quand Maxime arrive aux cartes
 ["luge", "canoe", "delta", "luge2", "delta2", "mer", "espace", "a_labrador", "a_phoque", "a_ours", "a_renard", "a_dragon", "a_axolotl", "a_croco", "a_kitsune"].forEach(n => { new Image().src = "img/" + n + ".jpg"; });
 function tour(k) {
@@ -466,6 +506,8 @@ function tour(k) {
     '<div class="points">' + TOUR.map((x, j) => '<i class="' + (j <= k ? "on" : "") + '"></i>').join("") + "</div>" +
     (last ? '<a class="btn" href="../">Jouer&nbsp;▶</a>' : '<button class="btn" id="next">Suivant&nbsp;➜</button>') + "</div>", false);
   if (!last) $("#next").onclick = () => { sfx("tap"); tour(k + 1); };
+  son.hidden = false;
+  playMus(c.mus);
 }
 
 function gift(animate) {
@@ -477,7 +519,7 @@ function gift(animate) {
       '<button class="again" id="relire">Relire le message</button><br>' +
       (animate ? "" : '<button class="again" id="revoir">Revoir la présentation du jeu</button><br>') +
       "", false);
-    main.onclick = null;
+    main.onclick = null; son.hidden = true; playMus(null);
     main.style.pointerEvents = "none"; setTimeout(() => main.style.pointerEvents = "", 900);   // évite qu'un toucher en trop ne relance le message
     $("#relire").onclick = () => { sfx("tap"); lettre(final); };
     if ($("#decouvre")) $("#decouvre").onclick = () => { sfx("tap"); tour(0); };
