@@ -180,6 +180,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (
 let ac;
 function sfx(kind) {
   try {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === "suspended") ac.resume();
     const t0 = ac.currentTime + 0.02;
@@ -470,7 +471,17 @@ const TOUR = [
 // ───── Musique du jeu pendant la présentation (Web Audio : le volume marche aussi sur iPad) ─────
 const MUS = {};
 let musNow = null, musWant = null, musOn = true, musMaster = null;
+// iPhone/iPad : sans ça, le son du Web Audio est coupé quand l'appareil est en mode silencieux
+let silence = null;
+function sessionLecture() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!silence) {   // anciens iOS : un son muet joué en boucle fait passer la page en mode « lecture »
+    silence = new Audio("music/silence.mp3"); silence.loop = true; silence.setAttribute("playsinline", "");
+    silence.play().catch(() => { silence = null; });
+  }
+}
 function audio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (!musMaster) { musMaster = ac.createGain(); musMaster.connect(ac.destination); }
   return ac;
@@ -481,6 +492,7 @@ function loadMus(id) {
 }
 function playMus(id) {
   const a = audio(); if (a.state === "suspended") a.resume();
+  if (id) sessionLecture();
   if (musWant === id) return;
   musWant = id;
   son.hidden = !id;
