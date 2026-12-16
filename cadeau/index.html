@@ -74,7 +74,8 @@ p.small{font-size:clamp(17px,2.8vw,21px);opacity:.85}
 /* le message avant la révélation : les phrases apparaissent mot à mot, une par toucher */
 .lettre{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .phrase{font-size:clamp(30px,5.6vw,46px);line-height:1.3;font-weight:800;max-width:600px;margin:0 auto;text-shadow:0 3px 14px rgba(0,0,0,.35)}
-.phrase .w{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(4px);animation:mot .55s ease-out forwards}
+.phrase .mot{white-space:nowrap}
+.phrase .c{display:inline-block;opacity:0;transform:translateY(10px) scale(.6);filter:blur(3px);animation:mot .45s ease-out forwards}
 .phrase.out{animation:sortie .35s ease-in forwards}
 .phrase .sign{display:block;margin-top:.8em;font-family:'Luckiest Guy',ui-rounded,sans-serif;font-weight:400;color:#ffd23c;font-size:1.05em;text-shadow:0 4px 0 rgba(0,0,0,.28)}
 .touche{margin-top:2.2em;font-size:clamp(17px,2.8vw,21px);font-weight:800;opacity:0;transition:opacity .6s}
@@ -131,6 +132,7 @@ p.small{font-size:clamp(17px,2.8vw,21px);opacity:.85}
 <main id="main"></main>
 <button id="son" hidden aria-label="Son">🔊</button>
 <canvas id="confetti" class="fx"></canvas>
+<script src="lettre3d.js"></script>
 <script>
 "use strict";
 // ───── Les étapes du jeu de piste ─────
@@ -417,34 +419,44 @@ function lettre(then) {
   ["luge", "canoe", "delta", "mer", "espace"].forEach(loadMus);
   ["defi", "luge", "canoe", "delta", "mer", "espace"].forEach(n => fetch("video/" + n + ".mp4").catch(() => {}));   // vidéos prêtes pour la présentation
   playMus("luge");   // la musique du Mont Flocon accompagne le message
-  show('<div class="lettre" id="lettre"><div class="phrase" id="phrase"></div><div class="points">' + LETTRE.map(() => "<i></i>").join("") + '</div><div class="touche" id="touche">Touche l\'écran ✨</div></div>', false);
+  // lettres dorées en 3D si l'appareil le permet (sinon, le même texte en lettres normales)
+  const l3 = window.Lettre3D && window.Lettre3D.create();
+  show('<div class="lettre" id="lettre"><div class="phrase" id="phrase"' + (l3 ? ' style="min-height:44vh"' : "") + '></div><div class="points">' + LETTRE.map(() => "<i></i>").join("") + '</div><div class="touche" id="touche">Touche l\'écran ✨</div></div>', false);
   const ph = $("#phrase"), touche = $("#touche"), pts = [...main.querySelectorAll(".points i")];
+  const plain = h => h.replace(/&nbsp;/g, " ").replace(/<[^>]+>/g, "");
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter("fr", { granularity: "grapheme" }) : null;
+  const chars = w => seg ? [...seg.segment(w)].map(x => x.segment) : Array.from(w);
   let i = -1, busy = false, ready = 0;
+  const finish = () => { if (l3) { l3.hide(); setTimeout(() => l3.dispose(), 500); } then(); };
   const next = () => {
     if (busy) return;
     if (i >= 0 && performance.now() < ready) {         // toucher pendant l'apparition : la phrase s'affiche d'un coup
-      ph.querySelectorAll(".w").forEach(w => { w.style.animation = "none"; w.style.opacity = 1; w.style.transform = "none"; w.style.filter = "none"; });
+      if (l3) l3.skip();
+      ph.querySelectorAll(".c").forEach(c => { c.style.animation = "none"; c.style.opacity = 1; c.style.transform = "none"; c.style.filter = "none"; });
       ready = 0; touche.classList.add("on"); return;
     }
-    if (i === LETTRE.length - 1) { busy = true; sfx("tap"); ph.classList.add("out"); setTimeout(then, 450); return; }
+    if (i === LETTRE.length - 1) { busy = true; sfx("tap"); ph.classList.add("out"); if (l3) l3.hide(); setTimeout(finish, 450); return; }
     busy = true; touche.classList.remove("on");
     const go = () => {
       i++; sfx.n = i; sfx("note");
       pts.forEach((p, k) => p.classList.toggle("on", k <= i));
-      // découpe en mots (le texte de signature reste un seul bloc)
       const [txt, sign] = LETTRE[i].split('<span class="sign">');
-      const words = txt.split(/ (?![^<]*>)/).filter(Boolean);
-      let d = 0;
-      ph.className = "phrase";
-      ph.innerHTML = words.map(w => '<span class="w" style="animation-delay:' + (d += 0.13).toFixed(2) + 's">' + w + "</span>").join(" ")
-        + (sign ? '<span class="sign w" style="animation-delay:' + (d + 0.6).toFixed(2) + 's">' + sign.replace("</span>", "") + "</span>" : "");
-      const total = (d + (sign ? 0.6 : 0) + 0.55) * 1000;
+      let total;
+      if (l3) total = l3.show(plain(txt), sign ? plain(sign) : "");
+      else {
+        // caractère par caractère ; chaque mot reste d'un bloc pour ne pas être coupé en fin de ligne
+        let k = 0;
+        const html = t => plain(t).split(" ").filter(Boolean).map(w => '<span class="mot">' + chars(w).map(ch => '<span class="c" style="animation-delay:' + (0.03 * k++).toFixed(2) + 's">' + ch + "</span>").join("") + "</span>").join(" ");
+        ph.className = "phrase";
+        ph.innerHTML = html(txt) + (sign ? '<span class="sign">' + (k += 15, html(sign)) + "</span>" : "");
+        total = (0.03 * k + 0.5) * 1000;
+      }
       ready = performance.now() + total;
       setTimeout(() => { if (performance.now() >= ready - 20) touche.classList.add("on"); }, total);
       touche.textContent = i === LETTRE.length - 1 ? "Touche l'écran pour découvrir ton cadeau 🎁" : "Touche l'écran ✨";
       busy = false;
     };
-    if (i < 0) go(); else { ph.classList.add("out"); setTimeout(go, 350); }
+    if (i < 0) go(); else { ph.classList.add("out"); setTimeout(go, l3 ? 0 : 350); }
   };
   $("#lettre").onclick = next;
   main.onclick = e => { if (!e.target.closest(".lettre")) next(); };
