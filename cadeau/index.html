@@ -442,7 +442,7 @@ function lettre(then) {
       pts.forEach((p, k) => p.classList.toggle("on", k <= i));
       const [txt, sign] = LETTRE[i].split('<span class="sign">');
       let total;
-      if (l3) total = l3.show(plain(txt), sign ? plain(sign) : "");
+      if (l3) { const r = ph.getBoundingClientRect(); total = l3.show(plain(txt), sign ? plain(sign) : "", r.top + r.height / 2); }
       else {
         // caractère par caractère ; chaque mot reste d'un bloc pour ne pas être coupé en fin de ligne
         let k = 0;
