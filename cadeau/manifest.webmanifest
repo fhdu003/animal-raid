@@ -2,7 +2,7 @@
   "name": "Cadeau Maxime",
   "short_name": "Cadeau Maxime",
   "start_url": "./",
-  "scope": "../",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#16205c",
   "theme_color": "#16205c",

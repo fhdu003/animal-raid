@@ -112,6 +112,10 @@ p.small{font-size:clamp(17px,2.8vw,21px);opacity:.85}
 #son{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}
 #son[hidden]{display:none}
 @keyframes diapo{0%{opacity:0;transform:scale(1)}5%{opacity:1}33%{opacity:1}39%{opacity:0;transform:scale(1.1)}100%{opacity:0;transform:scale(1.1)}}
+.accueil{margin-top:.6em}
+.accueil .big2{font-size:clamp(22px,3.8vw,28px);font-weight:900;margin:.2em 0 .5em}
+.gameicon.petit{width:clamp(96px,20vw,132px);height:auto;border-radius:22%;box-shadow:0 10px 24px rgba(0,0,0,.45);animation:float 3s ease-in-out infinite}
+.nomjeu{font-weight:900;margin:.35em 0 .2em}
 @keyframes mot{to{opacity:1;transform:none;filter:none}}
 @keyframes sortie{to{opacity:0;transform:translateY(-16px)}}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.85}}
@@ -530,11 +534,20 @@ son.onclick = () => { musOn = !musOn; son.textContent = musOn ? "🔊" : "🔇";
 
 // on charge les images à l'avance pour qu'elles soient prêtes quand Maxime arrive aux cartes
 ["luge", "canoe", "delta", "luge2", "delta2", "mer", "espace", "a_labrador", "a_phoque", "a_ours", "a_renard", "a_dragon", "a_axolotl", "a_croco", "a_kitsune"].forEach(n => { new Image().src = "img/" + n + ".jpg"; });
+// Ouvert depuis l'écran d'accueil (raccourci « Cadeau Maxime ») : on n'ouvre pas le jeu ici, sinon ses sauvegardes
+// seraient séparées de celles du raccourci Animal Raid. On lui montre l'icône du jeu à toucher sur l'écran d'accueil.
+const RACCOURCI = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+const JOUER = (icone = true) => RACCOURCI
+  ? '<div class="accueil"><p class="big2">Ton jeu t\'attend sur l\'écran d\'accueil&nbsp;!</p>' +
+    (icone ? '<img class="gameicon petit" src="../icon-512.png?v=2" alt=""><p class="nomjeu">Animal Raid</p>' : "") +
+    '<p class="small">Reviens à l\'écran d\'accueil et touche ' + (icone ? "cette icône" : "l'icône Animal Raid") + ' pour jouer.</p></div>'
+  : '<a class="btn" href="../">Jouer&nbsp;▶</a>';
+
 function tour(k) {
   const c = TOUR[k], last = k === TOUR.length - 1;
   show('<div class="tour">' + c.v + "<h2>" + c.h + "</h2>" + c.t +
     '<div class="points">' + TOUR.map((x, j) => '<i class="' + (j <= k ? "on" : "") + '"></i>').join("") + "</div>" +
-    (last ? '<a class="btn" href="../">Jouer&nbsp;▶</a>' : '<button class="btn" id="next">Suivant&nbsp;➜</button>') + "</div>", false);
+    (last ? JOUER() : '<button class="btn" id="next">Suivant&nbsp;➜</button>') + "</div>", false);
   if (!last) $("#next").onclick = () => { sfx("tap"); tour(k + 1); };
   son.hidden = false;
   playMus(c.mus);
@@ -545,7 +558,7 @@ function gift(animate) {
     show('<p class="small">Ton cadeau, c\'est…</p><h1>Animal Raid</h1>' +
       '<img class="gameicon" src="../icon-512.png?v=2" alt="">' +
       "<p>Un jeu vidéo rien qu'à toi, avec des mondes à explorer et des records à battre&nbsp;!</p>" +
-      (animate ? '<button class="btn" id="decouvre">Découvre ton jeu&nbsp;➜</button><br>' : '<a class="btn" href="../">Jouer&nbsp;▶</a><br>') +
+      (animate ? '<button class="btn" id="decouvre">Découvre ton jeu&nbsp;➜</button><br>' : JOUER(false) + "<br>") +
       '<button class="again" id="relire">Relire le message</button><br>' +
       (animate ? "" : '<button class="again" id="revoir">Revoir la présentation du jeu</button><br>') +
       "", false);
