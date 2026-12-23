@@ -421,7 +421,7 @@ const LETTRE = [
 ];
 function lettre(then) {
   ["luge", "canoe", "delta", "mer", "espace"].forEach(loadMus);
-  ["defi", "luge", "canoe", "delta", "mer", "espace"].forEach(n => fetch("video/" + n + ".mp4").catch(() => {}));   // vidéos prêtes pour la présentation
+  ["defi", "luge", "canoe", "delta", "mer", "espace"].forEach(n => fetch("video/" + n + ".mp4?v=2").catch(() => {}));   // vidéos prêtes pour la présentation
   playMus("luge");   // la musique du Mont Flocon accompagne le message
   // lettres dorées en 3D si l'appareil le permet (sinon, le même texte en lettres normales)
   const l3 = window.Lettre3D && window.Lettre3D.create();
@@ -468,9 +468,9 @@ function lettre(then) {
 }
 
 // ───── La présentation du jeu, carte par carte ─────
-const IMG = n => '<img src="img/' + n + '.jpg" alt="">';
+const IMG = n => '<img src="img/' + n + (n.startsWith("a_") ? ".jpg" : ".jpg?v=2") + '" alt="">';
 // petites vidéos du jeu (muettes : la musique vient de la page), avec une image en attendant qu'elles se chargent
-const VID = (n, img) => '<video src="video/' + n + '.mp4" poster="img/' + img + '.jpg" autoplay muted loop playsinline preload="auto"></video>';
+const VID = (n, img) => '<video src="video/' + n + '.mp4?v=2" poster="img/' + img + '.jpg?v=2" autoplay muted loop playsinline preload="auto"></video>';
 const MONDE = (img, h, txt, mus, cache) => ({ mus, v: '<div class="shot' + (cache ? " mystere" : "") + '">' + VID(mus, img) + (cache ? '<div class="over" style="font-family:\'Luckiest Guy\',sans-serif;color:#ffd23c;text-shadow:0 5px 0 rgba(0,0,0,.4)">?</div>' : "") + "</div>", h, t: txt });
 const TOUR = [
   { mus: "luge", v: '<div class="shot">' + VID("defi", "luge") + "</div>", h: "Le défi",
@@ -533,7 +533,7 @@ const son = document.getElementById("son");
 son.onclick = () => { musOn = !musOn; son.textContent = musOn ? "🔊" : "🔇"; audio(); musMaster.gain.setTargetAtTime(musOn ? 1 : 0, ac.currentTime, 0.1); };
 
 // on charge les images à l'avance pour qu'elles soient prêtes quand Maxime arrive aux cartes
-["luge", "canoe", "delta", "luge2", "delta2", "mer", "espace", "a_labrador", "a_phoque", "a_ours", "a_renard", "a_dragon", "a_axolotl", "a_croco", "a_kitsune"].forEach(n => { new Image().src = "img/" + n + ".jpg"; });
+["luge", "canoe", "delta", "luge2", "delta2", "mer", "espace", "a_labrador", "a_phoque", "a_ours", "a_renard", "a_dragon", "a_axolotl", "a_croco", "a_kitsune"].forEach(n => { new Image().src = "img/" + n + (n.startsWith("a_") ? ".jpg" : ".jpg?v=2"); });
 // Ouvert depuis l'écran d'accueil (raccourci « Cadeau Maxime ») : on n'ouvre pas le jeu ici, sinon ses sauvegardes
 // seraient séparées de celles du raccourci Animal Raid. On lui montre l'icône du jeu à toucher sur l'écran d'accueil.
 const RACCOURCI = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
